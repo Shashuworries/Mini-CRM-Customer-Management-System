@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="frontend/assets/banner.svg" alt="Mini CRM banner" width="100%">
+<img src="frontend/assets/banner.png" alt="Mini CRM banner" width="100%">
 
 # 📇 Mini CRM – Customer Management System
 
 **A web-based Customer Relationship Management (CRM) application that simplifies customer data management, lead tracking, and sales activities through a centralized, user-friendly dashboard.**
 
 [![CI](https://github.com/Shashuworries/Mini-CRM-Customer-Management-System/actions/workflows/ci.yml/badge.svg)](https://github.com/Shashuworries/Mini-CRM-Customer-Management-System/actions)
-![Tests](https://img.shields.io/badge/tests-19%20passing-22a559)
+![Tests](https://img.shields.io/badge/tests-22%20passing-22a559)
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
@@ -53,6 +53,9 @@ It demonstrates the fundamentals of full-stack web development: client-server ar
 | Feature | Description |
 |---|---|
 | **Dashboard & Graphs** | Open pipeline, won revenue, customer count and win rate with animated counters, plus a 6-month lead activity line chart, a stage-mix donut chart, stage and lead-source bar charts. All charts are lightweight SVG with hover tooltips. |
+| **Landing Page** | A calm, AssistFlow-inspired home page at `/` with an animated pipeline preview, features, FAQ and a one-click demo link. |
+| **Pipeline (Kanban + List)** | Odoo-style control panel: search, kanban/list switch, ₹ totals on every column, drag-and-drop between stages. |
+| **Follow-ups & Priority** | Give leads a follow-up date and up to three stars. Overdue and due-today leads are highlighted, and the dashboard lists what is due. |
 | **Customer Management** | Add, view, update and delete customer records. Export all customers to CSV. |
 | **Lead Management** | Track potential customers on a drag-and-drop board and move them between stages. |
 | **Search & Filtering** | Find customers and leads instantly by name, email, phone or company. Leads can also be filtered by status through the API. |
@@ -64,6 +67,9 @@ It demonstrates the fundamentals of full-stack web development: client-server ar
 ## 🖼 Screenshots
 Real screenshots of the running app (demo data).
 
+### Landing page
+![Landing page](screenshots/landing.png)
+
 ### Dashboard with graphs
 ![Dashboard](screenshots/dashboard.png)
 
@@ -73,13 +79,16 @@ Real screenshots of the running app (demo data).
 ### Customers
 ![Customers](screenshots/customers.png)
 
-### Leads pipeline (drag cards between stages)
+### Leads pipeline (drag cards between stages, click stars to set priority)
 ![Leads](screenshots/leads.png)
+
+### Leads list view
+![Leads list](screenshots/leads-list.png)
 
 <details>
 <summary>📱 Mobile view</summary>
 <br>
-<img src="screenshots/mobile.png" alt="Mobile dashboard" width="300">
+<img src="screenshots/mobile-landing.png" alt="Mobile landing page" width="260"> <img src="screenshots/mobile.png" alt="Mobile dashboard" width="260">
 </details>
 
 ## 🏗 Architecture
@@ -168,14 +177,19 @@ mini-crm/
 │   └── schema.sql           # Tables, constraints, indexes
 │
 ├── frontend/
-│   ├── index.html
-│   ├── styles/main.css
-│   ├── js/app.js            # Routing, views, API calls
+│   ├── index.html           # Landing page (served at /)
+│   ├── app.html             # The CRM application (served at /app.html)
+│   ├── styles/
+│   │   ├── landing.css
+│   │   └── main.css
+│   ├── js/
+│   │   ├── landing.js       # Animated preview, scroll effects
+│   │   └── app.js           # Routing, views, API calls
 │   └── assets/banner.svg
 │
 ├── screenshots/             # Real screenshots used in this README
 ├── test/
-│   └── api.test.js          # 19 automated API tests
+│   └── api.test.js          # 22 automated API tests
 ├── .github/workflows/ci.yml # Runs tests on every push
 ├── CHANGELOG.md
 ├── package.json
@@ -202,7 +216,7 @@ npm install
 # 3. Start the app
 npm start
 ```
-Open **http://localhost:3000**.
+Open **http://localhost:3000** for the landing page. The app itself lives at **http://localhost:3000/app.html** (or click *Try the demo*).
 
 ### Demo account
 A demo user with sample customers and leads is created automatically on first run:
@@ -263,6 +277,8 @@ erDiagram
         string source
         real value
         string status
+        int priority
+        date follow_up
     }
 ```
 
@@ -275,6 +291,7 @@ users (id, name, email UNIQUE, password_hash, created_at)
                    status CHECK IN ('New','Contacted','Qualified','Proposal','Won','Lost'),
                    created_at)
 ```
+Priority is `0` (normal) to `3` (urgent). Older databases are upgraded automatically on start.
 - Foreign keys with `ON DELETE CASCADE`
 - Indexes on `user_id` and `(user_id, status)` for fast lookups
 - The database file is created automatically at `database/crm.db` (ignored by Git)
@@ -310,7 +327,7 @@ Authorization: Bearer <token>
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/leads?q=term&status=Won` | List leads with optional search and status filter |
-| POST | `/leads` | Create a lead (`name` required, `status` must be valid) |
+| POST | `/leads` | Create a lead (`name` required; `status` valid; optional `priority` 0-3 and `follow_up` as `YYYY-MM-DD`) |
 | GET | `/leads/:id` | Get one lead |
 | PUT | `/leads/:id` | Update a lead (also used to change its stage) |
 | DELETE | `/leads/:id` | Delete a lead |
@@ -351,14 +368,14 @@ The project ships with an automated API test suite built on Node's built-in test
 npm test
 ```
 
-**Latest result: 19 passed, 0 failed.**
+**Latest result: 22 passed, 0 failed.**
 
 | Area | ✅ Success cases | 🛡 Failure cases (app must refuse correctly) |
 |---|---|---|
 | **Authentication** | Register returns token · Login works (email is case-insensitive) | Invalid email → 400 · Short password → 400 · Duplicate email → 409 · Wrong password → 401 · No token → 401 · Tampered token → 401 |
 | **Customers** | Create → read → update → delete cycle · Search by company · CSV export with quote escaping | Blank name → 400 |
-| **Leads** | Create and filter by stage | Invalid stage → 400 · Non-numeric value → 400 |
-| **Dashboard** | Totals, win rate, pipeline and trend calculated correctly | – |
+| **Leads** | Create and filter by stage | Invalid stage → 400 · Non-numeric value → 400 · Priority outside 0-3 → 400 · Bad follow-up date → 400 |
+| **Dashboard** | Totals, win rate, pipeline and trend calculated correctly · Follow-ups list only open leads, soonest first | – |
 | **Security** | – | SQL injection in search is harmless · Another user cannot read, edit or delete your records (404) |
 | **API** | – | Unknown endpoint → JSON 404 |
 
@@ -383,9 +400,12 @@ npm test
 ✔ LEADS ✔ create defaults and filter by status
 ✔ LEADS ✘ rejects an invalid stage (400)
 ✔ LEADS ✘ rejects a non-numeric deal value (400)
+✔ LEADS ✘ rejects a priority outside 0-3 (400)
+✔ LEADS ✘ rejects a malformed follow-up date (400)
+✔ DASHBOARD ✔ follow-ups list only open leads with a date, soonest first
 ✔ DASHBOARD ✔ totals, win rate and trend are calculated correctly
 ✔ API   ✘ unknown endpoint returns JSON 404
-ℹ tests 19 · pass 19 · fail 0
+ℹ tests 22 · pass 22 · fail 0
 ```
 ✔ in front of a line means the test passed. A ✘ in the name marks a *failure-path* test, which passes only when the app correctly rejects the bad request.
 </details>
@@ -413,6 +433,7 @@ The app is a single Node.js service, so it runs on hosts such as Render, Railway
 | `npm install` fails on `better-sqlite3` | Use Node.js 18 or newer. On Linux, install build tools (`sudo apt install build-essential python3`). |
 | Port already in use | Run with another port, e.g. `PORT=4000 npm start`. |
 | Logged out unexpectedly | Your token expired or `JWT_SECRET` changed. Sign in again. |
+| README banner or CI badge not showing | Images in the README use relative paths, so they only appear when `README.md` sits inside the project folder **and** the files are pushed to GitHub. The CI badge says "no status" until the first workflow run finishes (open the **Actions** tab). Badges also need an internet connection, and they will not load for a private repository when you are signed out. |
 | Want fresh demo data | Stop the server, delete `database/crm.db`, and start again. |
 
 ## 🎓 Learning Objectives
@@ -434,6 +455,8 @@ The app is a single Node.js service, so it runs on hosts such as Render, Railway
 - [x] Data export functionality (customers CSV)
 - [x] Dashboard graphs
 - [x] Automated tests and CI
+- [ ] Custom pipeline stages and fields
+- [ ] Shared workspaces for teams
 - [ ] Lead export, dark mode, import from CSV
 
 ## 🔀 Git & GitHub Workflow
@@ -448,7 +471,7 @@ git push -u origin main
 Suggested workflow for new work: create a branch (`git checkout -b feature/reminders`), commit small changes, push, and open a Pull Request.
 
 ## 🚧 Project Status
-**v1.1.0 – Working MVP.** Authentication, customers, leads, dashboard graphs, search, CSV export, automated tests and CI are complete. See the [Changelog](CHANGELOG.md) for history. Items under *Future Enhancements* are planned.
+**v1.2.0 – Working MVP.** Authentication, customers, leads, dashboard graphs, search, CSV export, automated tests and CI are complete. See the [Changelog](CHANGELOG.md) for history. Items under *Future Enhancements* are planned.
 
 ## 👤 Author
 Developed as a practical full-stack web development project to strengthen software engineering, database management, and application development skills.
