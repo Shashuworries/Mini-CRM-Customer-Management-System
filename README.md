@@ -1,14 +1,20 @@
 <div align="center">
 
+<img src="frontend/assets/banner.svg" alt="Mini CRM banner" width="100%">
+
 # 📇 Mini CRM – Customer Management System
 
 **A web-based Customer Relationship Management (CRM) application that simplifies customer data management, lead tracking, and sales activities through a centralized, user-friendly dashboard.**
 
+[![CI](https://github.com/Shashuworries/Mini-CRM-Customer-Management-System/actions/workflows/ci.yml/badge.svg)](https://github.com/Shashuworries/Mini-CRM-Customer-Management-System/actions)
+![Tests](https://img.shields.io/badge/tests-19%20passing-22a559)
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
-![JWT](https://img.shields.io/badge/Auth-JWT-orange)
-![Status](https://img.shields.io/badge/Status-Working%20MVP-12b5a6)
+![JWT](https://img.shields.io/badge/Auth-JWT-f59e0b)
+![License](https://img.shields.io/badge/License-MIT-blue)
+
+[Features](#-key-features) · [Screenshots](#-screenshots) · [Quick start](#-getting-started) · [API](#-rest-api-reference) · [Tests](#-testing--quality) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -18,22 +24,23 @@
 1. [Overview](#-overview)
 2. [Key Features](#-key-features)
 3. [Screenshots](#-screenshots)
-4. [Technology Stack](#-technology-stack)
-5. [Core Modules](#-core-modules)
-6. [Project Structure](#-project-structure)
-7. [Getting Started](#-getting-started)
-8. [Configuration](#-configuration)
-9. [Database Design](#-database-design)
-10. [REST API Reference](#-rest-api-reference)
-11. [Security](#-security)
-12. [Testing with Postman](#-testing-with-postman)
-13. [Deployment](#-deployment)
-14. [Troubleshooting](#-troubleshooting)
-15. [Learning Objectives](#-learning-objectives)
-16. [Future Enhancements](#-future-enhancements)
-17. [Git & GitHub Workflow](#-git--github-workflow)
-18. [Project Status](#-project-status)
-19. [Author](#-author)
+4. [Architecture](#-architecture)
+5. [Technology Stack](#-technology-stack)
+6. [Core Modules](#-core-modules)
+7. [Project Structure](#-project-structure)
+8. [Getting Started](#-getting-started)
+9. [Configuration](#-configuration)
+10. [Database Design](#-database-design)
+11. [REST API Reference](#-rest-api-reference)
+12. [Security](#-security)
+13. [Testing & Quality](#-testing--quality)
+14. [Deployment](#-deployment)
+15. [Troubleshooting](#-troubleshooting)
+16. [Learning Objectives](#-learning-objectives)
+17. [Future Enhancements](#-future-enhancements)
+18. [Git & GitHub Workflow](#-git--github-workflow)
+19. [Project Status](#-project-status)
+20. [Author](#-author)
 
 ---
 
@@ -45,7 +52,7 @@ It demonstrates the fundamentals of full-stack web development: client-server ar
 ## ✨ Key Features
 | Feature | Description |
 |---|---|
-| **Dashboard** | Open pipeline value, won revenue, customer count, win rate, a leads-by-stage chart and the latest leads, with animated counters. |
+| **Dashboard & Graphs** | Open pipeline, won revenue, customer count and win rate with animated counters, plus a 6-month lead activity line chart, a stage-mix donut chart, stage and lead-source bar charts. All charts are lightweight SVG with hover tooltips. |
 | **Customer Management** | Add, view, update and delete customer records. Export all customers to CSV. |
 | **Lead Management** | Track potential customers on a drag-and-drop board and move them between stages. |
 | **Search & Filtering** | Find customers and leads instantly by name, email, phone or company. Leads can also be filtered by status through the API. |
@@ -55,15 +62,70 @@ It demonstrates the fundamentals of full-stack web development: client-server ar
 | **Responsive Interface** | Sidebar on desktop, bottom navigation on mobile. Respects the "reduce motion" accessibility setting. |
 
 ## 🖼 Screenshots
-> Add your screenshots to the `screenshots/` folder and they will show here.
+Real screenshots of the running app (demo data).
 
-| Login | Dashboard |
-|---|---|
-| ![Login](screenshots/login.png) | ![Dashboard](screenshots/dashboard.png) |
+### Dashboard with graphs
+![Dashboard](screenshots/dashboard.png)
 
-| Customers | Leads board |
-|---|---|
-| ![Customers](screenshots/customers.png) | ![Leads](screenshots/leads.png) |
+### Sign in
+![Login](screenshots/login.png)
+
+### Customers
+![Customers](screenshots/customers.png)
+
+### Leads pipeline (drag cards between stages)
+![Leads](screenshots/leads.png)
+
+<details>
+<summary>📱 Mobile view</summary>
+<br>
+<img src="screenshots/mobile.png" alt="Mobile dashboard" width="300">
+</details>
+
+## 🏗 Architecture
+```mermaid
+flowchart LR
+    U([👤 User]) --> F["Frontend<br/>HTML · CSS · JS"]
+    F -- "fetch + JWT" --> A["Express API<br/>/api/*"]
+    A --> M{{"Auth middleware"}}
+    M --> R["Routes<br/>auth · customers · leads · dashboard"]
+    R --> D[("SQLite<br/>users · customers · leads")]
+    A -. serves .-> F
+```
+
+### Lead lifecycle
+```mermaid
+stateDiagram-v2
+    [*] --> New
+    New --> Contacted
+    Contacted --> Qualified
+    Qualified --> Proposal
+    Proposal --> Won
+    Proposal --> Lost
+    Contacted --> Lost
+    Qualified --> Lost
+    Won --> [*]
+    Lost --> [*]
+```
+
+### Sign-in flow
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant S as Express API
+    participant DB as Database
+    B->>S: POST /api/auth/login (email, password)
+    S->>DB: find user by email
+    DB-->>S: user + password hash
+    S->>S: bcrypt compare
+    alt password correct
+        S-->>B: 200 + JWT token
+        B->>S: GET /api/dashboard (Bearer token)
+        S-->>B: 200 JSON data
+    else wrong password
+        S-->>B: 401 error message
+    end
+```
 
 ## 🛠 Technology Stack
 | Layer | Technology |
@@ -109,9 +171,13 @@ mini-crm/
 │   ├── index.html
 │   ├── styles/main.css
 │   ├── js/app.js            # Routing, views, API calls
-│   └── assets/
+│   └── assets/banner.svg
 │
-├── screenshots/
+├── screenshots/             # Real screenshots used in this README
+├── test/
+│   └── api.test.js          # 19 automated API tests
+├── .github/workflows/ci.yml # Runs tests on every push
+├── CHANGELOG.md
 ├── package.json
 ├── .env.example
 ├── .gitignore
@@ -171,6 +237,36 @@ $env:JWT_SECRET="my-long-random-secret"; $env:PORT=4000; npm start
 See `.env.example` for the list of variables.
 
 ## 🗄 Database Design
+```mermaid
+erDiagram
+    USERS ||--o{ CUSTOMERS : owns
+    USERS ||--o{ LEADS : owns
+    USERS {
+        int id PK
+        string name
+        string email UK
+        string password_hash
+    }
+    CUSTOMERS {
+        int id PK
+        int user_id FK
+        string name
+        string email
+        string phone
+        string company
+    }
+    LEADS {
+        int id PK
+        int user_id FK
+        string name
+        string company
+        string source
+        real value
+        string status
+    }
+```
+
+Table details:
 ```
 users (id, name, email UNIQUE, password_hash, created_at)
    │ 1
@@ -222,7 +318,7 @@ Authorization: Bearer <token>
 ### Dashboard
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/dashboard` | Totals, win rate, pipeline value, leads by stage, recent records |
+| GET | `/dashboard` | Totals, win rate, pipeline value, leads by stage, 6-month `trend`, `bySource`, recent records |
 
 ### Example
 ```bash
@@ -248,9 +344,58 @@ Errors return JSON such as `{ "error": "Name is required." }` with a suitable st
 - The frontend escapes all displayed data to prevent cross-site scripting (XSS).
 - Secrets and the database file are excluded from Git by `.gitignore`.
 
-## 🧪 Testing with Postman
+## 🧪 Testing & Quality
+The project ships with an automated API test suite built on Node's built-in test runner (no extra dependencies). Tests run against a throw-away database, so your real data is never touched.
+
+```bash
+npm test
+```
+
+**Latest result: 19 passed, 0 failed.**
+
+| Area | ✅ Success cases | 🛡 Failure cases (app must refuse correctly) |
+|---|---|---|
+| **Authentication** | Register returns token · Login works (email is case-insensitive) | Invalid email → 400 · Short password → 400 · Duplicate email → 409 · Wrong password → 401 · No token → 401 · Tampered token → 401 |
+| **Customers** | Create → read → update → delete cycle · Search by company · CSV export with quote escaping | Blank name → 400 |
+| **Leads** | Create and filter by stage | Invalid stage → 400 · Non-numeric value → 400 |
+| **Dashboard** | Totals, win rate, pipeline and trend calculated correctly | – |
+| **Security** | – | SQL injection in search is harmless · Another user cannot read, edit or delete your records (404) |
+| **API** | – | Unknown endpoint → JSON 404 |
+
+<details>
+<summary>Raw test output</summary>
+
+```text
+✔ AUTH  ✔ register returns a token
+✔ AUTH  ✘ register rejects invalid email (400)
+✔ AUTH  ✘ register rejects short password (400)
+✔ AUTH  ✘ register rejects duplicate email (409)
+✔ AUTH  ✔ login works with correct password
+✔ AUTH  ✘ login rejects wrong password (401)
+✔ AUTH  ✘ protected route rejects missing token (401)
+✔ AUTH  ✘ protected route rejects tampered token (401)
+✔ CUSTOMERS ✔ full create → read → update → delete cycle
+✔ CUSTOMERS ✘ rejects a blank name (400)
+✔ CUSTOMERS ✔ search finds by company
+✔ SECURITY ✘ SQL injection in search is harmless
+✔ SECURITY ✘ users cannot see, edit or delete each other's data (404)
+✔ CUSTOMERS ✔ CSV export has header and escapes quotes
+✔ LEADS ✔ create defaults and filter by status
+✔ LEADS ✘ rejects an invalid stage (400)
+✔ LEADS ✘ rejects a non-numeric deal value (400)
+✔ DASHBOARD ✔ totals, win rate and trend are calculated correctly
+✔ API   ✘ unknown endpoint returns JSON 404
+ℹ tests 19 · pass 19 · fail 0
+```
+✔ in front of a line means the test passed. A ✘ in the name marks a *failure-path* test, which passes only when the app correctly rejects the bad request.
+</details>
+
+### Continuous integration
+Every push and pull request runs the same tests on **Node 20 and 22** through GitHub Actions (`.github/workflows/ci.yml`). The CI badge at the top of this page shows the current state.
+
+### Manual testing with Postman
 1. Send `POST /api/auth/login` and copy the `token` from the response.
-2. In Postman, open your collection's **Authorization** tab, choose **Bearer Token** and paste the token.
+2. In your Postman collection, open **Authorization**, choose **Bearer Token** and paste the token.
 3. Try the customer and lead endpoints listed above.
 
 ## 🌐 Deployment
@@ -287,6 +432,9 @@ The app is a single Node.js service, so it runs on hosts such as Render, Railway
 - [ ] AI-powered lead classification
 - [ ] Customer interaction history
 - [x] Data export functionality (customers CSV)
+- [x] Dashboard graphs
+- [x] Automated tests and CI
+- [ ] Lead export, dark mode, import from CSV
 
 ## 🔀 Git & GitHub Workflow
 ```bash
@@ -300,7 +448,7 @@ git push -u origin main
 Suggested workflow for new work: create a branch (`git checkout -b feature/reminders`), commit small changes, push, and open a Pull Request.
 
 ## 🚧 Project Status
-**Working MVP.** Authentication, customers, leads, dashboard, search and export are complete. Items under *Future Enhancements* are planned.
+**v1.1.0 – Working MVP.** Authentication, customers, leads, dashboard graphs, search, CSV export, automated tests and CI are complete. See the [Changelog](CHANGELOG.md) for history. Items under *Future Enhancements* are planned.
 
 ## 👤 Author
 Developed as a practical full-stack web development project to strengthen software engineering, database management, and application development skills.
