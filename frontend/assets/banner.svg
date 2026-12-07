@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="Mini CRM">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2a43"/><stop offset="1" stop-color="#14507a"/></linearGradient></defs>
+<rect width="1200" height="300" rx="22" fill="url(#g)"/>
+<g opacity=".95"><rect x="760" y="60" width="150" height="38" rx="19" fill="#5b8def"/><text x="835" y="85" text-anchor="middle" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff">New</text>
+<rect x="900" y="112" width="190" height="38" rx="19" fill="#9b7bf0"/><text x="995" y="137" text-anchor="middle" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff">Contacted</text>
+<rect x="800" y="164" width="170" height="38" rx="19" fill="#12b5a6"/><text x="885" y="189" text-anchor="middle" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff">Qualified</text>
+<rect x="930" y="216" width="150" height="38" rx="19" fill="#22a559"/><text x="1005" y="241" text-anchor="middle" font-family="Segoe UI,Arial" font-size="17" font-weight="700" fill="#fff">Won</text></g>
+<rect x="60" y="78" width="64" height="64" rx="18" fill="#12b5a6"/><circle cx="92" cy="110" r="20" fill="none" stroke="#fff" stroke-width="5"/><circle cx="92" cy="110" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+<text x="148" y="125" font-family="Segoe UI,Arial,sans-serif" font-size="58" font-weight="800" fill="#fff">Mini CRM</text>
+<text x="62" y="190" font-family="Segoe UI,Arial,sans-serif" font-size="24" fill="#b8c8d8">Every customer, every deal, in one place.</text>
+<text x="62" y="232" font-family="Segoe UI,Arial,sans-serif" font-size="17" fill="#7f97ad">Node.js · Express · SQLite · JWT · Vanilla JS</text>
+</svg>
