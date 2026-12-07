@@ -1,0 +1,14 @@
+{
+  "name": "mini-crm",
+  "version": "1.0.0",
+  "description": "Mini CRM - Customer Management System",
+  "main": "backend/server.js",
+  "scripts": { "start": "node backend/server.js", "dev": "node --watch backend/server.js", "test": "node --test --test-reporter=spec" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.5.0",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
